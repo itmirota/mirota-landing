@@ -23,7 +23,7 @@ return [
             ],
             [
                 'name'   => 'KSM',
-                'expand' => 'Kinder · Sugar · Milk',
+                'expand' => 'Kinder, Sugar, Milk',
                 'text'   => 'Kinder berarti anak-anak, Sugar berarti gula (manis), dan Milk berarti susu. Bila digabungkan, KSM berarti Susu Manis untuk Anak.',
             ],
         ],

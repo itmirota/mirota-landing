@@ -18,11 +18,15 @@
             <p class="mt-4 text-lg text-slate-700">{{ __('visit.intro_text') }}</p>
         </div>
 
+        @php
+            $benefitIcons = ['presentation', 'factory', 'milk', 'camera'];
+        @endphp
+
         <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach(trans('visit.benefits') as $b)
+            @foreach(trans('visit.benefits') as $i => $b)
                 <div class="rounded-2xl bg-white p-6 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-2xl">{{ $b['icon'] }}</div>
-                    <h3 class="mt-4 text-lg font-bold text-primary-dark">{{ $b['title'] }}</h3>
+                    <x-lucide :name="$benefitIcons[$i] ?? 'presentation'" class="h-8 w-8 text-primary" />
+                    <h3 class="mt-5 text-lg font-bold text-primary-dark">{{ $b['title'] }}</h3>
                     <p class="mt-2 text-sm text-slate-600">{{ $b['text'] }}</p>
                 </div>
             @endforeach
@@ -169,21 +173,46 @@
 
 {{-- Instansi yang pernah berkunjung --}}
 @if($institutions->isNotEmpty())
+@php
+    // Berjalan otomatis hanya jika logonya cukup banyak untuk memenuhi lebar layar.
+    $marquee = $institutions->count() > 6;
+    $duration = max(25, $institutions->count() * 4);
+@endphp
 <section class="bg-white py-16">
     <div class="container mx-auto max-w-6xl px-6">
         <h2 class="text-center text-2xl font-extrabold text-primary md:text-3xl">{{ __('visit.institutions_title') }}</h2>
 
-        <div class="mt-10 grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-6">
-            @foreach($institutions as $inst)
-                <div class="flex h-28 items-center justify-center rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
-                    @if($inst->logo)
-                        <img src="{{ asset('storage/'.$inst->logo) }}" alt="{{ $inst->name }}" class="max-h-full max-w-full object-contain">
-                    @else
-                        <span class="text-xs font-bold text-primary">{{ $inst->name }}</span>
-                    @endif
+        @if($marquee)
+            <div class="marquee mt-10">
+                <div class="marquee-track" style="--duration: {{ $duration }}s">
+                    {{-- Daftar dua kali agar putarannya mulus tanpa jeda --}}
+                    @foreach([false, true] as $copy)
+                        @foreach($institutions as $inst)
+                            <div class="mr-5 flex h-28 w-44 shrink-0 items-center justify-center rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm"
+                                 @if($copy) aria-hidden="true" @endif>
+                                @if($inst->logo)
+                                    <img src="{{ asset('storage/'.$inst->logo) }}" alt="{{ $copy ? '' : $inst->name }}" class="max-h-full max-w-full object-contain">
+                                @else
+                                    <span class="text-xs font-bold text-primary">{{ $inst->name }}</span>
+                                @endif
+                            </div>
+                        @endforeach
+                    @endforeach
                 </div>
-            @endforeach
-        </div>
+            </div>
+        @else
+            <div class="mt-10 flex flex-wrap justify-center gap-5">
+                @foreach($institutions as $inst)
+                    <div class="flex h-28 w-44 items-center justify-center rounded-2xl border border-slate-100 bg-white p-4 text-center shadow-sm">
+                        @if($inst->logo)
+                            <img src="{{ asset('storage/'.$inst->logo) }}" alt="{{ $inst->name }}" class="max-h-full max-w-full object-contain">
+                        @else
+                            <span class="text-xs font-bold text-primary">{{ $inst->name }}</span>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
     </div>
 </section>
 @endif

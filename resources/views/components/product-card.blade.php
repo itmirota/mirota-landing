@@ -8,13 +8,11 @@
             <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->localized('name') }}" loading="lazy"
                  class="h-full w-full object-contain p-6 transition duration-500 group-hover:scale-110">
         @else
-            <div class="flex h-full items-center justify-center text-6xl">🥛</div>
+            <img src="{{ asset('images/no-image.png') }}" alt="" loading="lazy" class="h-full w-full object-contain p-10 opacity-60">
         @endif
 
         @if($product->is_featured)
-            <span class="absolute left-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white shadow">
-                ★ {{ __('product.featured') }}
-            </span>
+            <x-featured-badge class="absolute left-4 top-4" />
         @endif
     </div>
 

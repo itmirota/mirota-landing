@@ -5,8 +5,8 @@
     $co = config('company');
     $input = 'mt-1 w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
     $channels = [
-        'customer_care' => ['icon' => '🎧', 'title' => __('contact.cs_title'), 'text' => __('contact.cs_text')],
-        'maklon'        => ['icon' => '🏭', 'title' => __('contact.maklon_title'), 'text' => __('contact.maklon_text')],
+        'customer_care' => ['icon' => 'headset', 'title' => __('contact.cs_title'), 'text' => __('contact.cs_text')],
+        'maklon'        => ['icon' => 'factory', 'title' => __('contact.maklon_title'), 'text' => __('contact.maklon_text')],
     ];
 @endphp
 
@@ -33,9 +33,7 @@
 
             {{-- Ikon dan judul --}}
             <div class="flex items-center gap-4">
-                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-2xl">
-                    {{ $ch['icon'] }}
-                </div>
+                <x-lucide :name="$ch['icon']" class="h-9 w-9 shrink-0 text-primary" />
 
                 <h2 class="text-2xl font-extrabold text-primary">
                     {{ $ch['title'] }}
@@ -51,7 +49,7 @@
 {{-- Informasi kontak --}}
 <ul class="mt-4 space-y-3 text-sm">
     <li class="flex items-center gap-3">
-        <span class="text-base">📞</span>
+        <x-lucide name="phone" class="h-5 w-5 shrink-0 text-primary" />
         <a href="tel:{{ $c['phone'] }}"
            class="font-semibold text-slate-700 transition hover:text-primary">
             {{ $c['phone'] }}
@@ -59,7 +57,7 @@
     </li>
 
     <li class="flex items-center gap-3">
-        <span class="text-base">✉️</span>
+        <x-lucide name="mail" class="h-5 w-5 shrink-0 text-primary" />
         <a href="mailto:{{ $c['email'] }}"
            class="font-semibold text-slate-700 transition hover:text-primary">
             {{ $c['email'] }}
@@ -123,8 +121,9 @@
                                 <label class="cursor-pointer">
                                     <input type="radio" name="type" value="{{ $key }}" class="peer sr-only"
                                            @checked(old('type', request('type', 'customer_care')) === $key)>
-                                    <div class="rounded-xl border-2 border-slate-200 px-4 py-3 text-sm font-semibold transition peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary">
-                                        {{ $ch['icon'] }} {{ $ch['title'] }}
+                                    <div class="flex items-center gap-2.5 rounded-xl border-2 border-slate-200 px-4 py-3 text-sm font-semibold transition peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary">
+                                        <x-lucide :name="$ch['icon']" class="h-5 w-5 shrink-0" />
+                                        {{ $ch['title'] }}
                                     </div>
                                 </label>
                             @endforeach

@@ -6,15 +6,18 @@
     ];
 @endphp
 
-<div class="border-b bg-white">
-    <div class="container mx-auto flex gap-6 overflow-x-auto px-6 text-sm font-semibold">
+<nav class="border-b border-slate-200 bg-white" aria-label="{{ __('nav.career') }}">
+    <div class="mx-auto flex max-w-6xl gap-8 overflow-x-auto px-6 text-sm">
         @foreach($tabs as $route => $label)
-            @php $active = request()->routeIs($route) || ($route === 'career.jobs' && request()->routeIs('career.job')); @endphp
+            @php
+                $active = request()->routeIs($route) || ($route === 'career.jobs' && request()->routeIs('career.job'));
+            @endphp
             <a href="{{ route($route) }}"
-               class="whitespace-nowrap border-b-2 py-4 transition
-                      {{ $active ? 'border-primary text-primary' : 'border-transparent text-slate-500 hover:text-primary' }}">
+               @if($active) aria-current="page" @endif
+               class="-mb-px whitespace-nowrap border-b-2 py-4 transition-colors
+                      {{ $active ? 'border-primary font-semibold text-primary' : 'border-transparent font-medium text-slate-500 hover:text-primary' }}">
                 {{ $label }}
             </a>
         @endforeach
     </div>
-</div>
+</nav>

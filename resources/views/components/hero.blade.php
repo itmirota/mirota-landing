@@ -57,23 +57,38 @@
     @endforeach
 
     @if($count > 1)
-        {{-- Panah (desktop) --}}
-        <button type="button" @click="prev(); play()" aria-label="Previous"
-                class="absolute left-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur transition hover:bg-white/50 md:flex">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button type="button" @click="next(); play()" aria-label="Next"
-                class="absolute right-4 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/25 text-white backdrop-blur transition hover:bg-white/50 md:flex">
-            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
+        {{-- Bayangan tipis di tepi bawah agar kontrol tetap terbaca di atas foto apa pun --}}
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-black/30 to-transparent"></div>
 
-        {{-- Titik --}}
-        <div class="absolute inset-x-0 bottom-4 z-20 flex justify-center gap-2">
-            @foreach($slides as $k => $slide)
-                <button type="button" @click="go({{ $k }}); play()" aria-label="Slide {{ $k + 1 }}"
-                        :class="i === {{ $k }} ? 'w-7 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'"
-                        class="h-2.5 rounded-full shadow transition-all duration-300"></button>
-            @endforeach
+        <div class="absolute inset-x-0 bottom-0 z-20">
+            <div class="mx-auto flex max-w-6xl items-end justify-between px-6 pb-5">
+
+                {{-- Penanda slide --}}
+                <div class="flex items-center gap-x-1">
+                    @foreach($slides as $k => $slide)
+                        <button type="button" @click="go({{ $k }}); play()" aria-label="Slide {{ $k + 1 }}"
+                                class="group py-3">
+                            <span class="block h-0.5 w-9 transition-colors"
+                                  :class="i === {{ $k }} ? 'bg-white' : 'bg-white/40 group-hover:bg-white/70'"></span>
+                        </button>
+                    @endforeach
+                </div>
+
+                {{-- Nomor dan panah --}}
+                <div class="flex items-center gap-4 text-white">
+                    <span class="text-xs tabular-nums tracking-wider"
+                          x-text="String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0')"></span>
+                    <button type="button" @click="prev(); play()" aria-label="Previous"
+                            class="p-1 text-white/80 transition-colors hover:text-white">
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <button type="button" @click="next(); play()" aria-label="Next"
+                            class="p-1 text-white/80 transition-colors hover:text-white">
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </div>
+
+            </div>
         </div>
     @endif
 </section>

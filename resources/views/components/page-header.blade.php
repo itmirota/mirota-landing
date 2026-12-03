@@ -1,22 +1,19 @@
-
 @props(['title', 'subtitle' => null, 'label' => null])
 
-<section class="relative overflow-hidden bg-linear-to-br from-primary-dark via-primary to-primary-light pt-36 pb-16 text-white">
-
-    <div class="relative container mx-auto px-6">
-        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-sky-200">
+<section class="bg-primary-dark pb-14 pt-36 text-white lg:pb-16">
+    <div class="mx-auto max-w-6xl px-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-sky-200">
             {{ $label ?? __('nav.about') }}
         </p>
 
-        <h1 class="mt-3 text-4xl font-extrabold md:text-6xl">
+        <h1 class="mt-4 max-w-3xl text-3xl font-semibold leading-tight tracking-tight md:text-5xl">
             {{ $title }}
         </h1>
 
         @if($subtitle)
-            <p class="mt-4 max-w-2xl text-lg text-white/85">
+            <p class="mt-5 max-w-xl text-[15px] leading-7 text-white/80">
                 {{ $subtitle }}
             </p>
         @endif
     </div>
-
 </section>

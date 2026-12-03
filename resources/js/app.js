@@ -135,7 +135,8 @@ Alpine.data('heroBanner', (count) => ({
 }))
 
 window.Alpine = Alpine
-Alpine.start()
+Alpine.start();
+
 // ── Indikator loading saat pindah halaman ──
 (() => {
     const bar = document.getElementById('page-progress');
@@ -202,4 +203,132 @@ Alpine.start()
 
     // Saat kembali lewat tombol Back, pastikan tidak ada yang tertinggal.
     window.addEventListener('pageshow', reset);
+})();
+
+// Gerak halaman: muncul saat bergulir, angka menghitung naik, dan foto bergeser pelan (paralaks).
+(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!('IntersectionObserver' in window)) return;
+
+        // 1. Elemen bertanda data-reveal
+    // Judul bertopeng (mask) dan foto tirai (wipe) isinya tersembunyi (terpotong), sehingga browser
+    // menganggapnya tidak terlihat. Karena itu yang diamati adalah pembungkusnya.
+    const watched = new Map();   // elemen yang diamati -> elemen yang dianimasikan
+
+    const show = (target) => {
+        const el = watched.get(target);
+        if (!el) return;
+
+        revealer.unobserve(target);
+        watched.delete(target);
+        el.classList.add('is-revealed');
+
+        // Lepas kelas gerak setelah selesai agar efek hover elemen tidak tertimpa.
+        const delay = parseFloat(el.style.getPropertyValue('--d')) || 0;
+        setTimeout(() => el.classList.remove('reveal-pending', 'is-revealed'), delay + 1700);
+    };
+
+    const revealer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) show(entry.target);
+        });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+
+    document.querySelectorAll('[data-reveal]').forEach((el) => {
+        const mode = el.dataset.reveal;
+        const target = (mode === 'mask' || mode === 'wipe' || mode === 'draw') ? el.parentElement : el;
+
+        // Yang sudah terlihat saat halaman dibuka tidak perlu disembunyikan dulu.
+        if (target.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+
+        el.classList.add('reveal-pending');
+        watched.set(target, el);
+        revealer.observe(target);
+    });
+
+    // Jaring pengaman: kalau ada elemen yang sudah di layar tapi belum muncul, tampilkan.
+    let sweeping = false;
+
+    const sweep = () => {
+        sweeping = false;
+
+        [...watched.keys()].forEach((target) => {
+            const box = target.getBoundingClientRect();
+            if (box.top < window.innerHeight * 0.94 && box.bottom > 0) show(target);
+        });
+    };
+
+    const scheduleSweep = () => {
+        if (!sweeping && watched.size) {
+            sweeping = true;
+            requestAnimationFrame(sweep);
+        }
+    };
+
+    window.addEventListener('scroll', scheduleSweep, { passive: true });
+    window.addEventListener('resize', scheduleSweep);
+    window.addEventListener('load', scheduleSweep);
+
+    // 2. Angka yang menghitung naik (hanya angka di bawah 1000, tahun dibiarkan)
+    const countUp = (el) => {
+        const match = el.textContent.trim().match(/^(\d+)(.*)$/);
+        if (!match) return;
+
+        const target = parseInt(match[1], 10);
+        const suffix = match[2];
+        if (target >= 1000) return;
+
+        const duration = 1400;
+        const start = performance.now();
+
+        const tick = (now) => {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            el.textContent = Math.round(target * eased) + suffix;
+            if (progress < 1) requestAnimationFrame(tick);
+        };
+
+        el.textContent = '0' + suffix;
+        requestAnimationFrame(tick);
+    };
+
+    const counter = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            countUp(entry.target);
+            counter.unobserve(entry.target);
+        });
+    }, { threshold: 0.6 });
+
+    document.querySelectorAll('[data-count]').forEach((el) => counter.observe(el));
+
+    // 3. Paralaks: foto bergeser lebih pelan dari halaman
+    const layers = [...document.querySelectorAll('[data-parallax]')];
+
+    if (layers.length) {
+        let waiting = false;
+
+        const update = () => {
+            waiting = false;
+
+            layers.forEach((el) => {
+                const box = el.parentElement.getBoundingClientRect();
+                if (box.bottom < 0 || box.top > window.innerHeight) return;
+
+                const offset = box.top + box.height / 2 - window.innerHeight / 2;
+                const factor = parseFloat(el.dataset.parallax) || 0.05;
+                el.style.transform = `translate3d(0, ${(-offset * factor).toFixed(1)}px, 0) scale(1.12)`;
+            });
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!waiting) {
+                waiting = true;
+                requestAnimationFrame(update);
+            }
+        }, { passive: true });
+
+        window.addEventListener('resize', update);
+        update();
+    }
 })();

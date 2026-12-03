@@ -23,9 +23,7 @@
                 @endif
 
                 @if($product->is_featured)
-                    <span class="absolute left-5 top-5 rounded-full bg-accent px-4 py-1.5 text-xs font-bold text-white shadow">
-                        ★ {{ __('product.featured') }}
-                    </span>
+                    <x-featured-badge large class="absolute left-5 top-5" />
                 @endif
             </div>
 

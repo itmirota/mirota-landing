@@ -14,11 +14,16 @@
             <p class="mt-4 text-lg text-slate-700">{{ __('career.benefit.intro_text') }}</p>
         </div>
 
+        @php
+            $benefitIcons = ['heart-pulse', 'banknote', 'graduation-cap', 'trending-up', 'handshake', 'milk'];
+        @endphp
+
         <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @foreach(trans('career.benefit.items') as $item)
-                <div class="rounded-2xl bg-white p-6 shadow-md transition hover:-translate-y-1 hover:shadow-xl">
-                    <div class="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-2xl">{{ $item['icon'] }}</div>
-                    <h3 class="mt-4 text-lg font-bold text-primary-dark">{{ $item['title'] }}</h3>
+                <div class="rounded-2xl bg-white p-6 shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+                     data-reveal style="--d: {{ ($loop->index % 3) * 80 }}ms">
+                    <x-lucide :name="$benefitIcons[$loop->index] ?? 'handshake'" class="h-8 w-8 text-primary" />
+                    <h3 class="mt-5 text-lg font-bold text-primary-dark">{{ $item['title'] }}</h3>
                     <p class="mt-2 text-sm text-slate-600">{{ $item['text'] }}</p>
                 </div>
             @endforeach

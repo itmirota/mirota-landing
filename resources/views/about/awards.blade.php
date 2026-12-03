@@ -5,20 +5,17 @@
 <x-page-header :title="__('about.awards.title')" :subtitle="__('about.awards.subtitle')" />
 <x-about-tabs />
 
-<section class="bg-gray-50 py-16">
-    <div class="container mx-auto max-w-5xl px-6">
-       
-
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+<section class="bg-white py-20">
+    <div class="mx-auto max-w-6xl px-6">
+        <ol class="border-t border-slate-300">
             @foreach(trans('about.awards.items') as $award)
-                <div class="rounded-2xl bg-white p-6 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-md">
-                    <div class="text-4xl">🏆</div>
-                    <p class="mt-3 text-sm font-bold text-accent">{{ $award['year'] }}</p>
-                    <h3 class="mt-1 font-bold text-gray-900">{{ $award['name'] }}</h3>
-                    <p class="mt-1 text-sm text-gray-500">{{ $award['giver'] }}</p>
-                </div>
+                <li class="grid gap-x-8 gap-y-1 border-b border-slate-200 py-6 sm:grid-cols-12 sm:items-baseline">
+                    <p class="text-2xl font-semibold text-primary sm:col-span-2">{{ $award['year'] }}</p>
+                    <h3 class="text-base font-semibold text-slate-900 sm:col-span-6">{{ $award['name'] }}</h3>
+                    <p class="text-sm text-slate-500 sm:col-span-4">{{ $award['giver'] }}</p>
+                </li>
             @endforeach
-        </div>
+        </ol>
     </div>
 </section>
 @endsection
