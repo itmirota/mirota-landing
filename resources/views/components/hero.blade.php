@@ -1,70 +1,94 @@
-<section class="relative h-screen flex items-center">
+@props(['banners' => collect()])
 
-    <!-- Background Image -->
-    <div class="absolute inset-0">
-        <img src="{{ asset('images/building.jpg') }}" 
-             class="w-full h-full object-cover" 
-             alt="Hero Image">
-    </div>
+@php
+    $slides = collect($banners)->map(fn ($b) => [
+        'desktop' => asset('storage/'.$b->image),
+        'mobile'  => $b->image_mobile ? asset('storage/'.$b->image_mobile) : null,
+        'alt'     => $b->alt ?: 'PT Mirota KSM',
+        'link'    => $b->link,
+    ])->values();
 
-    <!-- Overlay -->
-    <div class="absolute inset-0 bg-black/50 bg-opacity-50"></div>
+    // Belum ada banner di panel: pakai foto bawaan yang dipakai hero sebelumnya.
+    if ($slides->isEmpty()) {
+        $slides = collect([[
+            'desktop' => asset('images/building.jpg'),
+            'mobile'  => null,
+            'alt'     => 'PT Mirota KSM',
+            'link'    => null,
+        ]]);
+    }
 
-    <!-- Content -->
-    <div class="relative container mx-auto px-6">
-        <div class="max-w-xl text-white">
+    $count     = $slides->count();
+    $hasMobile = $slides->contains(fn ($s) => $s['mobile']);
+@endphp
 
-            <h1 class="text-4xl md:text-6xl font-bold leading-none">
-                Produsen Susu Bubuk Berkualitas Tinggi
-            </h1>
+<section x-data="heroBanner({{ $count }})"
+         @mouseenter="stop()" @mouseleave="play()"
+         @touchstart.passive="tx = $event.touches[0].clientX; stop()"
+         @touchend="swipe($event); play()"
+         class="relative max-h-screen w-full overflow-hidden bg-slate-200 {{ $hasMobile ? 'aspect-[4/5]' : 'aspect-[4/3]' }} sm:aspect-[16/9] xl:aspect-[2/1]"
+         aria-roledescription="carousel">
 
-            <p class="mt-4 text-lg text-gray-200">
-                Solusi maklon susu bubuk dengan standar produksi modern, aman, dan terpercaya.
-            </p>
+    {{-- Judul untuk mesin pencari dan pembaca layar (tidak terlihat) --}}
+    <h1 class="sr-only">{{ __('home.hero_title') }}</h1>
 
-            <div class="mt-6 flex gap-4">
-                <a href="/produk" class="bg-blue-600 px-6 py-3 rounded-lg hover:bg-blue-700">
-                    Lihat Produk
+    @foreach($slides as $k => $slide)
+        <div class="absolute inset-0 transition-opacity duration-700"
+             :class="i === {{ $k }} ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'"
+             @if($k > 0) aria-hidden="true" :aria-hidden="i !== {{ $k }}" @endif>
+
+            @if($slide['link'])
+                <a href="{{ $slide['link'] }}" class="block h-full w-full">
+            @endif
+
+            <picture>
+                @if($slide['mobile'])
+                    <source media="(max-width: 639px)" srcset="{{ $slide['mobile'] }}">
+                @endif
+                <img src="{{ $slide['desktop'] }}" alt="{{ $slide['alt'] }}" draggable="false"
+                     class="h-full w-full object-cover object-center"
+                     @if($k === 0) fetchpriority="high" @else loading="lazy" @endif>
+            </picture>
+
+            @if($slide['link'])
                 </a>
+            @endif
+        </div>
+    @endforeach
 
-                <a href="/maklon" class="border border-white px-6 py-3 rounded-lg hover:bg-white hover:text-black">
-                    Konsultasi Maklon
-                </a>
+    @if($count > 1)
+        {{-- Bayangan tipis di tepi bawah agar kontrol tetap terbaca di atas foto apa pun --}}
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-black/30 to-transparent"></div>
+
+        <div class="absolute inset-x-0 bottom-0 z-20">
+            <div class="mx-auto flex max-w-6xl items-end justify-between px-6 pb-5">
+
+                {{-- Penanda slide --}}
+                <div class="flex items-center gap-x-1">
+                    @foreach($slides as $k => $slide)
+                        <button type="button" @click="go({{ $k }}); play()" aria-label="Slide {{ $k + 1 }}"
+                                class="group py-3">
+                            <span class="block h-0.5 w-9 transition-colors"
+                                  :class="i === {{ $k }} ? 'bg-white' : 'bg-white/40 group-hover:bg-white/70'"></span>
+                        </button>
+                    @endforeach
+                </div>
+
+                {{-- Nomor dan panah --}}
+                <div class="flex items-center gap-4 text-white">
+                    <span class="text-xs tabular-nums tracking-wider"
+                          x-text="String(i + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0')"></span>
+                    <button type="button" @click="prev(); play()" aria-label="Previous"
+                            class="p-1 text-white/80 transition-colors hover:text-white">
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" /></svg>
+                    </button>
+                    <button type="button" @click="next(); play()" aria-label="Next"
+                            class="p-1 text-white/80 transition-colors hover:text-white">
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+                </div>
+
             </div>
-
         </div>
-    </div>
-
-</section>
-
-<section class="bg-gray-50">
-    <div class="container mx-auto px-6 py-16 flex flex-col md:flex-row items-center">
-        
-        <!-- Text -->
-        <div class="md:w-1/2 space-y-6">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 leading-tight">
-                Produsen Susu Bubuk Berkualitas Tinggi
-            </h1>
-
-            <p class="text-lg text-gray-600">
-                PT. Mirota KSM menghadirkan solusi maklon susu bubuk dengan standar produksi modern, aman, dan terpercaya.
-            </p>
-
-            <div class="flex gap-4">
-                <a href="/produk" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700">
-                    Lihat Produk
-                </a>
-
-                <a href="/maklon" class="border border-blue-600 text-blue-600 px-6 py-3 rounded-lg hover:bg-blue-50">
-                    Konsultasi Maklon
-                </a>
-            </div>
-        </div>
-
-        <!-- Image -->
-        <div class="md:w-1/2 mt-10 md:mt-0">
-            <img src="/images/building.jpg" alt="PT Mirota KSM" class="w-full">
-        </div>
-
-    </div>
+    @endif
 </section>
